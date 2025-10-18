@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs不塑永續 - 淨灘</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(to top, #f0e4b1 40%, #87ceeb 60%);
+    position: relative;
+    height: 100vh;
+    font-family: 'Microsoft JhengHei', sans-serif;
+  }
+  h1 {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    font-size: 32px;
+    font-weight: bold;
+    color: #006400;
+    text-shadow: 2px 2px 4px #fff;
+  }
+  #scoreboard, #timer {
+    position: absolute;
+    right: 20px;
+    font-size: 24px;
+    background: rgba(255,255,255,0.7);
+    padding: 10px 15px;
+    border-radius: 10px;
+  }
+  #scoreboard { top: 10px; }
+  #timer { top: 60px; color: #d32f2f; }
+  .trash {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 48px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 3px 3px 8px #000;
+    display: none;
+    text-align: center;
+  }
+  button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+  }
+  button:hover { background-color: #45a049; }
+</style>
+</head>
+<body>
+<h1>SDGs不塑永續 - 淨灘</h1>
+<div id="scoreboard">分數：0</div>
+<div id="timer">剩餘時間：60秒</div>
+<div class="message" id="message"></div>
+
+<script>
+const trashImages = [
+  'https://cdn-icons-png.flaticon.com/512/135/135763.png',
+  'https://cdn-icons-png.flaticon.com/512/135/135722.png',
+  'https://cdn-icons-png.flaticon.com/512/482/482723.png',
+  'https://cdn-icons-png.flaticon.com/512/482/482740.png',
+  'https://cdn-icons-png.flaticon.com/512/3082/3082048.png'
+];
+
+let score = 0;
+let timeLeft = 60;
+const totalTrash = 50;
+const body = document.body;
+const scoreboard = document.getElementById('scoreboard');
+const message = document.getElementById('message');
+const timerDisplay = document.getElementById('timer');
+let timerInterval;
+
+function createTrash() {
+  for (let i = 0; i < totalTrash; i++) {
+    const trash = document.createElement('img');
+    trash.src = trashImages[Math.floor(Math.random() * trashImages.length)];
+    trash.classList.add('trash');
+    trash.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+    trash.style.top = '-50px';
+    trash.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+    let fallSpeed = 1 + Math.random() * 2;
+    let positionY = -50;
+
+    const fallInterval = setInterval(() => {
+      positionY += fallSpeed;
+      if (positionY < window.innerHeight * 0.7) {
+        trash.style.top = positionY + 'px';
+      } else {
+        clearInterval(fallInterval);
+      }
+    }, 20);
+
+    trash.addEventListener('click', () => {
+      score += Math.floor(10 + Math.random() * 40);
+      scoreboard.innerText = `分數：${score}`;
+      clearInterval(fallInterval);
+      trash.remove();
+      checkWin();
+    });
+
+    body.appendChild(trash);
+  }
+}
+
+function checkWin() {
+  if (document.querySelectorAll('.trash').length === 0) {
+    endGame(true);
+  }
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerDisplay.innerText = `剩餘時間：${timeLeft}秒`;
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      endGame(false);
+    }
+  }, 1000);
+}
+
+function endGame(success) {
+  clearInterval(timerInterval);
+  document.querySelectorAll('.trash').forEach(t => t.remove());
+  message.style.display = 'block';
+  message.innerHTML = success ? '任務成功！<br><button onclick="nextLevel()">前往下一關</button>' : '時間到！再試一次！<br><button onclick="restartGame()">重新開始</button>';
+}
+
+function restartGame() {
+  message.style.display = 'none';
+  score = 0;
+  timeLeft = 60;
+  scoreboard.innerText = '分數：0';
+  timerDisplay.innerText = '剩餘時間：60秒';
+  createTrash();
+  startTimer();
+}
+
+function nextLevel() {
+  message.style.display = 'none';
+  score = 0;
+  timeLeft = 45; // 下一關更難
+  scoreboard.innerText = '分數：0';
+  timerDisplay.innerText = '剩餘時間：45秒';
+  createTrash();
+  startTimer();
+}
+
+createTrash();
+startTimer();
+</script>
+</body>
+</html>
